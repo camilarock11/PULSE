@@ -4,7 +4,12 @@ import Foundation
 
 /// Reads short PCM windows from the local track and converts them into
 /// logarithmically spaced frequency-band levels for the player visualizer.
-final class AudioSpectrumAnalyzer {
+final class AudioSpectrumAnalyzer: @unchecked Sendable {
+    // AVAudioFile and FFTSetup are accessed only on this serial queue.
+    private let processingQueue = DispatchQueue(
+        label: "com.camilarock.Pulse.audio-spectrum",
+        qos: .userInitiated
+    )
     private let audioFile: AVAudioFile
     private let fftSize = 2_048
     private let bandCount = 48
@@ -39,9 +44,18 @@ final class AudioSpectrumAnalyzer {
         vDSP_destroy_fftsetup(fftSetup)
     }
 
+    /// Runs file decoding and FFT work away from the main thread.
+    func bands(at time: TimeInterval) async -> [CGFloat] {
+        await withCheckedContinuation { continuation in
+            processingQueue.async {
+                continuation.resume(returning: self.computeBands(at: time))
+            }
+        }
+    }
+
     /// Returns normalized magnitudes for 48 logarithmic frequency bands.
     /// The time position is read from the same local file used by AVAudioPlayer.
-    func bands(at time: TimeInterval) -> [CGFloat] {
+    private func computeBands(at time: TimeInterval) -> [CGFloat] {
         guard audioFile.length > 0 else {
             return Array(repeating: 0, count: bandCount)
         }
