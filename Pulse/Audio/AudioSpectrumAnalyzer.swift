@@ -11,7 +11,7 @@ final class AudioSpectrumAnalyzer: @unchecked Sendable {
         qos: .userInitiated
     )
     private let audioFile: AVAudioFile
-    private let fftSize = 2_048
+    private let fftSize = 4_096
     private let bandCount = 48
     private let sampleRate: Double
     private let log2n: vDSP_Length
@@ -20,16 +20,16 @@ final class AudioSpectrumAnalyzer: @unchecked Sendable {
 
     init(url: URL) throws {
         let file = try AVAudioFile(forReading: url)
-        let exponent = vDSP_Length(log2(Double(2_048)))
+        let exponent = vDSP_Length(log2(Double(4_096)))
 
         guard let setup = vDSP_create_fftsetup(exponent, FFTRadix(kFFTRadix2)) else {
             throw AnalyzerError.couldNotCreateFFTSetup
         }
 
-        var generatedWindow = [Float](repeating: 0, count: 2_048)
+        var generatedWindow = [Float](repeating: 0, count: 4_096)
         vDSP_hann_window(
             &generatedWindow,
-            vDSP_Length(2_048),
+            vDSP_Length(4_096),
             Int32(vDSP_HANN_NORM)
         )
 
@@ -65,7 +65,8 @@ final class AudioSpectrumAnalyzer: @unchecked Sendable {
             audioFile.length - AVAudioFramePosition(fftSize)
         )
         let requestedFrame = AVAudioFramePosition(max(0, time) * sampleRate)
-        audioFile.framePosition = min(requestedFrame, lastValidStart)
+        let centeredFrame = max(0, requestedFrame - AVAudioFramePosition(fftSize / 2))
+        audioFile.framePosition = min(centeredFrame, lastValidStart)
 
         guard let buffer = AVAudioPCMBuffer(
             pcmFormat: audioFile.processingFormat,
