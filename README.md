@@ -29,6 +29,8 @@ A modern music player prototype built with **SwiftUI** and **AVFoundation**, wit
 Pulse/
 ├── Pulse/
 │   ├── Assets.xcassets/
+│   ├── Audio/
+│   │   └── AudioSpectrumAnalyzer.swift
 │   ├── MyApp.swift
 │   └── ContentView.swift
 ├── Pulse.xcodeproj/
