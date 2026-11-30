@@ -43,6 +43,10 @@ Pulse/
 
 The player looks for a bundled resource named `PULSE_Midnight_Dreams_Original.mp3`. The MP3 binary is not included in this repository snapshot yet; the uploaded source ZIP contains it, but the GitHub integration used for this change only supports writing UTF-8 text files. **Keep the original ZIP as a backup** until the audio asset has been uploaded separately.
 
+## Music provider research
+
+See [Music source integrations](docs/MUSIC_SOURCE_INTEGRATIONS.md) for the evaluated Apple MusicKit, Spotify, and YouTube options, their playback boundaries, and the proposed provider architecture.
+
 ## Next engineering milestone
 
 Replace the procedural waveform with a real-time spectrum:
