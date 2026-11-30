@@ -54,6 +54,12 @@ See [Music source integrations](docs/MUSIC_SOURCE_INTEGRATIONS.md) for the evalu
 
 The living product and engineering backlog is maintained in [docs/PRODUCT_BACKLOG.md](docs/PRODUCT_BACKLOG.md). It tracks priorities, implementation status, validation requirements, music-provider decisions, release work, and the Reels production workflow. Update it as scope or status changes; code is only marked complete after Xcode verification.
 
+## Pull request conventions
+
+All PRs must follow the [title and numbering convention](docs/PULL_REQUEST_CONVENTIONS.md). GitHub Actions validates the `MAJOR|MINOR|PATCH - Descriptive title - XX` format and checks that the suffix matches the actual PR number. The repository must also require the `Validate PR title` status check on `main` to block merges when validation fails.
+
+A pull request template is available at `.github/pull_request_template.md`.
+
 ## Next Xcode session
 
 Use the [local verification checklist](docs/LOCAL_TEST_PLAN.md) to test playback, seeking, and the FFT visualizer after adding the MP3 resource to the app target.
