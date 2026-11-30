@@ -41,7 +41,9 @@ struct ContentView: View {
                         elapsedTime = player.currentTime
 
                         if let spectrumAnalyzer {
-                            let newBands = spectrumAnalyzer.bands(at: player.currentTime)
+                            let playbackPosition = player.currentTime
+                            let newBands = await spectrumAnalyzer.bands(at: playbackPosition)
+                            guard !Task.isCancelled else { break }
                             frequencyBands = zip(frequencyBands, newBands).map { current, next in
                                 current * 0.35 + next * 0.65
                             }
