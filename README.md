@@ -1,79 +1,78 @@
 # PULSE
 
-A modern music player concept built with **SwiftUI**, **AVFoundation**, and **Accelerate**.
+A modern music player prototype built with **SwiftUI** and **AVFoundation**, with a custom animated waveform and a dark purple/blue visual identity.
 
-PULSE is a creative iOS development project exploring native music playback, reactive audio visualization, motion design, and polished interface details.
+## Current implementation
 
-> **Project status:** In development. The first SwiftUI player prototype and local MP3 playback have been tested in the iOS Simulator. Real-time FFT visualization is planned and is not yet implemented.
+- Native SwiftUI player screen.
+- Local MP3 playback using `AVAudioPlayer`.
+- Play/pause, seek slider, elapsed and total time.
+- 15-second skip forward and backward.
+- Local-track spectrum analysis using Accelerate/vDSP FFT.
+- 48 logarithmically spaced frequency bands that drive the Canvas visualizer.
+- Smoothed spectrum updates synchronized to the local player's current playback position.
 
-## Current features
-
-- Dark, purple-and-blue visual identity
-- SwiftUI player interface
-- Local MP3 playback with AVAudioPlayer
-- Play and pause controls
-- Seek slider and elapsed/total time
-- 15-second skip forward and backward
-- Animated Canvas waveform (currently a visual animation, not yet frequency-driven)
-
-## Planned
-
-- AVAudioEngine-based audio processing
-- FFT analysis with Accelerate/vDSP
-- Frequency-band visualization
-- More polished artwork, transitions, and interaction details
-- Screen recordings and implementation demos
+> **Visualization note:** the visualizer now analyzes PCM windows from the bundled local audio file at the current playback position. It is a genuine frequency-band FFT of the track content, not a capture of system output or protected streaming audio.
 
 ## Tech stack
 
 | Technology | Purpose |
 | --- | --- |
-| SwiftUI | Native interface and animations |
-| AVFoundation | Audio playback and audio session |
-| Accelerate / vDSP | Planned FFT and signal processing |
+| SwiftUI | Interface and animation |
+| AVFoundation | Local audio playback and PCM file decoding |
 | Canvas / TimelineView | Custom waveform rendering |
-| Xcode | Development and simulator |
+| Accelerate / vDSP | Windowing, FFT and frequency-band analysis |
 
-## Project structure
-
-The repository is being organized as the project evolves. The intended source layout is:
+## Repository layout
 
 ```text
 Pulse/
-├── App/
-│   └── PulseApp.swift
-├── Features/
-│   └── Player/
-│       ├── Views/
-│       ├── Components/
-│       ├── Models/
-│       └── ViewModels/
-├── Audio/
-│   └── AudioAnalyzer.swift
-├── DesignSystem/
-├── Resources/
-└── Shaders/
+├── Pulse/
+│   ├── Assets.xcassets/
+│   ├── Audio/
+│   │   └── AudioSpectrumAnalyzer.swift
+│   ├── MyApp.swift
+│   └── ContentView.swift
+├── Pulse.xcodeproj/
+└── README.md
 ```
 
-The checked-in project files will be added from the working Xcode project. This repository currently starts with documentation and project conventions; it does not yet contain the local Xcode project or Swift source files.
+## Run the project
 
-## Getting started
+1. Open `Pulse.xcodeproj` in Xcode.
+2. Add `PULSE_Midnight_Dreams_Original.mp3` to the `Pulse` app target (Copy items if needed).
+3. Confirm the MP3 appears in **Build Phases → Copy Bundle Resources**.
+4. Select an iPhone Simulator and run.
 
-1. Clone this repository.
-2. Open the `Pulse.xcodeproj` in Xcode once the project files have been added.
-3. Add your own licensed audio asset to the app target.
-4. Build and run on an iOS Simulator.
+The player looks for a bundled resource named `PULSE_Midnight_Dreams_Original.mp3`. The MP3 binary is not included in this repository snapshot yet; the uploaded source ZIP contains it, but the GitHub integration used for this change only supports writing UTF-8 text files. **Keep the original ZIP as a backup** until the audio asset has been uploaded separately.
 
-## Audio asset note
+## Music provider research
 
-Do not commit copyrighted music without permission. The demo track is an original generated asset kept separately from this initial repository setup.
+See [Music source integrations](docs/MUSIC_SOURCE_INTEGRATIONS.md) for the evaluated Apple MusicKit, Spotify, and YouTube options, their playback boundaries, and the proposed provider architecture.
 
-## Development
+## Product backlog
 
-- Keep UI code, audio processing, and reusable design tokens separated.
-- Prefer small, focused Swift types and components.
-- Document whether a visualizer is simulated or driven by actual audio data.
-- Validate playback, seeking, and app lifecycle behavior in the simulator.
+The living product and engineering backlog is maintained in [docs/PRODUCT_BACKLOG.md](docs/PRODUCT_BACKLOG.md). It tracks priorities, implementation status, validation requirements, music-provider decisions, release work, and the Reels production workflow. Update it as scope or status changes; code is only marked complete after Xcode verification.
+
+## Pull request conventions
+
+All PRs must follow the [title and numbering convention](docs/PULL_REQUEST_CONVENTIONS.md). GitHub Actions validates the `MAJOR|MINOR|PATCH - Descriptive title - XX` format and checks that the suffix matches the actual PR number. The repository must also require the `Validate PR title` status check on `main` to block merges when validation fails.
+
+A pull request template is available at `.github/pull_request_template.md`.
+
+## Next Xcode session
+
+Use the [local verification checklist](docs/LOCAL_TEST_PLAN.md) to test playback, seeking, and the FFT visualizer after adding the MP3 resource to the app target.
+
+## Audio visualization architecture
+
+`Pulse/Audio/AudioSpectrumAnalyzer.swift` reads a short PCM window from the local track around the current playback position, applies a Hann window, runs a real FFT with Accelerate/vDSP, and aggregates the result into 48 logarithmically spaced frequency bands. The player smooths those values before drawing the bars in SwiftUI Canvas.
+
+This approach keeps the current `AVAudioPlayer` playback path intact while making the visualizer respond to the actual local track. It does not analyze protected Apple Music or Spotify streams. A future `AVAudioEngine` playback pipeline can be evaluated separately if we need live output-buffer analysis.
+
+## License and audio
+
+Use only audio you own or are licensed to distribute. Do not add commercial tracks to the repository without permission.
 
 ---
 
