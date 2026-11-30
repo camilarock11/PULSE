@@ -8,19 +8,20 @@ A modern music player prototype built with **SwiftUI** and **AVFoundation**, wit
 - Local MP3 playback using `AVAudioPlayer`.
 - Play/pause, seek slider, elapsed and total time.
 - 15-second skip forward and backward.
-- Playback metering via `AVAudioPlayer.isMeteringEnabled`.
-- Animated Canvas waveform whose overall amplitude reacts to the audio meter.
+- Local-track spectrum analysis using Accelerate/vDSP FFT.
+- 48 logarithmically spaced frequency bands that drive the Canvas visualizer.
+- Smoothed spectrum updates synchronized to the local player's current playback position.
 
-> **Visualization note:** the current waveform is not an FFT spectrum. Its bar pattern is procedurally animated and scaled by the player's average audio level. A later iteration will replace this with frequency-band data using AVAudioEngine and Accelerate/vDSP.
+> **Visualization note:** the visualizer now analyzes PCM windows from the bundled local audio file at the current playback position. It is a genuine frequency-band FFT of the track content, not a capture of system output or protected streaming audio.
 
 ## Tech stack
 
 | Technology | Purpose |
 | --- | --- |
 | SwiftUI | Interface and animation |
-| AVFoundation | Local audio playback and metering |
+| AVFoundation | Local audio playback and PCM file decoding |
 | Canvas / TimelineView | Custom waveform rendering |
-| Accelerate / vDSP | Planned FFT processing |
+| Accelerate / vDSP | Windowing, FFT and frequency-band analysis |
 
 ## Repository layout
 
@@ -47,13 +48,11 @@ The player looks for a bundled resource named `PULSE_Midnight_Dreams_Original.mp
 
 See [Music source integrations](docs/MUSIC_SOURCE_INTEGRATIONS.md) for the evaluated Apple MusicKit, Spotify, and YouTube options, their playback boundaries, and the proposed provider architecture.
 
-## Next engineering milestone
+## Audio visualization architecture
 
-Replace the procedural waveform with a real-time spectrum:
-- Capture audio buffers with AVAudioEngine.
-- Apply an FFT using Accelerate/vDSP.
-- Aggregate FFT bins into perceptual frequency bands.
-- Drive the SwiftUI waveform from normalized band amplitudes.
+`Pulse/Audio/AudioSpectrumAnalyzer.swift` reads a short PCM window from the local track around the current playback position, applies a Hann window, runs a real FFT with Accelerate/vDSP, and aggregates the result into 48 logarithmically spaced frequency bands. The player smooths those values before drawing the bars in SwiftUI Canvas.
+
+This approach keeps the current `AVAudioPlayer` playback path intact while making the visualizer respond to the actual local track. It does not analyze protected Apple Music or Spotify streams. A future `AVAudioEngine` playback pipeline can be evaluated separately if we need live output-buffer analysis.
 
 ## License and audio
 
