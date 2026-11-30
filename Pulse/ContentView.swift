@@ -76,7 +76,11 @@ struct ContentView: View {
 
         do {
             spectrumAnalyzer = try AudioSpectrumAnalyzer(url: url)
+        } catch {
+            print("SPECTRUM ANALYZER ERROR: \(error.localizedDescription)")
+        }
 
+        do {
             try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
             try AVAudioSession.sharedInstance().setActive(true)
 
