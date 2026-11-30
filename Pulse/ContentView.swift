@@ -188,7 +188,7 @@ struct ContentView: View {
             )
         ) { timeline in
             Canvas { context, size in
-                let barCount = 45
+                let barCount = frequencyBands.count
                 let spacing: CGFloat = 4
                 let barWidth = (
                     size.width - CGFloat(barCount - 1) * spacing
