@@ -7,7 +7,8 @@ struct ContentView: View {
     @State private var isPlaying = false
     @State private var elapsedTime: Double = 0
     @State private var duration: Double = 32.03
-    @State private var audioLevel: CGFloat = 0.15
+    @State private var spectrumAnalyzer: AudioSpectrumAnalyzer?
+    @State private var frequencyBands = Array(repeating: CGFloat(0.04), count: 48)
 
     var body: some View {
 
@@ -37,11 +38,14 @@ struct ContentView: View {
             while !Task.isCancelled {
                 if let player = audioPlayer {
                     if player.isPlaying {
-                        player.updateMeters()
                         elapsedTime = player.currentTime
-                        let decibels = player.averagePower(forChannel: 0)
-                        let linearLevel = pow(10.0, Double(decibels) / 20.0)
-                        audioLevel = CGFloat(min(max(linearLevel * 4.0, 0.08), 1.0))
+
+                        if let spectrumAnalyzer {
+                            let newBands = spectrumAnalyzer.bands(at: player.currentTime)
+                            frequencyBands = zip(frequencyBands, newBands).map { current, next in
+                                current * 0.35 + next * 0.65
+                            }
+                        }
                     } else if isPlaying {
                         elapsedTime = player.duration
                         isPlaying = false
@@ -49,7 +53,7 @@ struct ContentView: View {
                 }
 
                 do {
-                    try await Task.sleep(for: .milliseconds(100))
+                    try await Task.sleep(for: .milliseconds(50))
                 } catch {
                     break
                 }
@@ -69,11 +73,12 @@ struct ContentView: View {
         }
 
         do {
+            spectrumAnalyzer = try AudioSpectrumAnalyzer(url: url)
+
             try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
             try AVAudioSession.sharedInstance().setActive(true)
 
             let player = try AVAudioPlayer(contentsOf: url)
-            player.isMeteringEnabled = true
             player.prepareToPlay()
 
             audioPlayer = player
@@ -180,8 +185,6 @@ struct ContentView: View {
                 paused: !isPlaying
             )
         ) { timeline in
-            let time = timeline.date.timeIntervalSinceReferenceDate
-
             Canvas { context, size in
                 let barCount = 45
                 let spacing: CGFloat = 4
@@ -190,12 +193,8 @@ struct ContentView: View {
                 ) / CGFloat(barCount)
 
                 for index in 0..<barCount {
-                    let phase = Double(index) * 0.35
-                    let wave = abs(sin(time * 3.5 + phase))
-                    let variation = CGFloat(0.25 + wave * 0.75)
-                    let height: CGFloat = isPlaying
-                        ? 8 + (audioLevel * 58 * variation)
-                        : 8
+                    let intensity = frequencyBands[index]
+                    let height = 4 + (intensity * 62)
 
                     let x = CGFloat(index) * (barWidth + spacing)
                     let y = (size.height - height) / 2
