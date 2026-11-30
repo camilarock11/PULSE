@@ -81,14 +81,19 @@ final class AudioSpectrumAnalyzer: @unchecked Sendable {
             return Array(repeating: 0, count: bandCount)
         }
 
-        guard let channel = buffer.floatChannelData?.pointee,
+        guard let channelData = buffer.floatChannelData,
               buffer.frameLength > 0 else {
             return Array(repeating: 0, count: bandCount)
         }
 
+        let channelCount = max(1, Int(buffer.format.channelCount))
         var samples = [Float](repeating: 0, count: fftSize)
-        for index in 0..<Int(buffer.frameLength) {
-            samples[index] = channel[index]
+        for frame in 0..<Int(buffer.frameLength) {
+            var mixedSample: Float = 0
+            for channel in 0..<channelCount {
+                mixedSample += channelData[channel][frame]
+            }
+            samples[frame] = mixedSample / Float(channelCount)
         }
 
         var windowedSamples = [Float](repeating: 0, count: fftSize)
