@@ -5,7 +5,7 @@ Audio playback and analysis components.
 ## Current implementation
 
 - Local playback remains in `Pulse/ContentView.swift` using `AVAudioPlayer`.
-- `Pulse/Audio/AudioSpectrumAnalyzer.swift` reads PCM frames from the same bundled audio file near the current playback position.
+- `Pulse/Audio/AudioSpectrumAnalyzer.swift` reads a centered 4,096-frame PCM window of PCM frames from the same bundled audio file near the current playback position.
 - Accelerate/vDSP applies a Hann window and real FFT, then aggregates magnitudes into 48 logarithmically spaced frequency bands.
 - The player smooths consecutive band values and renders them as independent bars in SwiftUI Canvas.
 
