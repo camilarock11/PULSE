@@ -1,0 +1,36 @@
+name: PR title validation
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-title:
+    name: Validate PR title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce title format and PR number
+        shell: bash
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$PR_TITLE" =~ ^(MAJOR|MINOR|PATCH)[[:space:]]-[[:space:]].{8,}[[:space:]]-[[:space:]][0-9]{2,}$ ]]; then
+            echo "::error::Invalid PR title. Expected: MAJOR|MINOR|PATCH - Descriptive title (at least 8 characters) - XX"
+            exit 1
+          fi
+
+          suffix="${PR_TITLE##* - }"
+          expected="$(printf '%02d' "$PR_NUMBER")"
+
+          if [[ "$suffix" != "$expected" ]]; then
+            echo "::error::The title must end with the PR number: $expected (this is PR #$PR_NUMBER)."
+            exit 1
+          fi
+
+          echo "PR title is valid: $PR_TITLE"
