@@ -30,7 +30,7 @@ This checklist is for the next Xcode session. No build or simulator run has been
 
 ## What the current implementation measures
 
-The analyzer reads a 2,048-frame PCM window from the local MP3 around the playback head, applies a Hann window, runs a real FFT using Accelerate/vDSP, and maps the magnitudes into 48 logarithmic frequency bands. Analysis runs on a dedicated serial background queue and the UI smooths successive band values.
+The analyzer reads a 4,096-frame PCM window from the local MP3 around the playback head, applies a Hann window, runs a real FFT using Accelerate/vDSP, and maps the magnitudes into 48 logarithmic frequency bands. Analysis runs on a dedicated serial background queue and the UI smooths successive band values.
 
 This is an analysis of the local track's decoded PCM content. It is not microphone input, system-output capture, or access to protected streaming audio.
 
