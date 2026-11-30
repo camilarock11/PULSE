@@ -1,79 +1,59 @@
 # PULSE
 
-A modern music player concept built with **SwiftUI**, **AVFoundation**, and **Accelerate**.
+A modern music player prototype built with **SwiftUI** and **AVFoundation**, with a custom animated waveform and a dark purple/blue visual identity.
 
-PULSE is a creative iOS development project exploring native music playback, reactive audio visualization, motion design, and polished interface details.
+## Current implementation
 
-> **Project status:** In development. The first SwiftUI player prototype and local MP3 playback have been tested in the iOS Simulator. Real-time FFT visualization is planned and is not yet implemented.
+- Native SwiftUI player screen.
+- Local MP3 playback using `AVAudioPlayer`.
+- Play/pause, seek slider, elapsed and total time.
+- 15-second skip forward and backward.
+- Playback metering via `AVAudioPlayer.isMeteringEnabled`.
+- Animated Canvas waveform whose overall amplitude reacts to the audio meter.
 
-## Current features
-
-- Dark, purple-and-blue visual identity
-- SwiftUI player interface
-- Local MP3 playback with AVAudioPlayer
-- Play and pause controls
-- Seek slider and elapsed/total time
-- 15-second skip forward and backward
-- Animated Canvas waveform (currently a visual animation, not yet frequency-driven)
-
-## Planned
-
-- AVAudioEngine-based audio processing
-- FFT analysis with Accelerate/vDSP
-- Frequency-band visualization
-- More polished artwork, transitions, and interaction details
-- Screen recordings and implementation demos
+> **Visualization note:** the current waveform is not an FFT spectrum. Its bar pattern is procedurally animated and scaled by the player's average audio level. A later iteration will replace this with frequency-band data using AVAudioEngine and Accelerate/vDSP.
 
 ## Tech stack
 
 | Technology | Purpose |
 | --- | --- |
-| SwiftUI | Native interface and animations |
-| AVFoundation | Audio playback and audio session |
-| Accelerate / vDSP | Planned FFT and signal processing |
+| SwiftUI | Interface and animation |
+| AVFoundation | Local audio playback and metering |
 | Canvas / TimelineView | Custom waveform rendering |
-| Xcode | Development and simulator |
+| Accelerate / vDSP | Planned FFT processing |
 
-## Project structure
-
-The repository is being organized as the project evolves. The intended source layout is:
+## Repository layout
 
 ```text
 Pulse/
-├── App/
-│   └── PulseApp.swift
-├── Features/
-│   └── Player/
-│       ├── Views/
-│       ├── Components/
-│       ├── Models/
-│       └── ViewModels/
-├── Audio/
-│   └── AudioAnalyzer.swift
-├── DesignSystem/
-├── Resources/
-└── Shaders/
+├── Pulse/
+│   ├── Assets.xcassets/
+│   ├── MyApp.swift
+│   └── ContentView.swift
+├── Pulse.xcodeproj/
+└── README.md
 ```
 
-The checked-in project files will be added from the working Xcode project. This repository currently starts with documentation and project conventions; it does not yet contain the local Xcode project or Swift source files.
+## Run the project
 
-## Getting started
+1. Open `Pulse.xcodeproj` in Xcode.
+2. Add `PULSE_Midnight_Dreams_Original.mp3` to the `Pulse` app target (Copy items if needed).
+3. Confirm the MP3 appears in **Build Phases → Copy Bundle Resources**.
+4. Select an iPhone Simulator and run.
 
-1. Clone this repository.
-2. Open the `Pulse.xcodeproj` in Xcode once the project files have been added.
-3. Add your own licensed audio asset to the app target.
-4. Build and run on an iOS Simulator.
+The player looks for a bundled resource named `PULSE_Midnight_Dreams_Original.mp3`. The MP3 binary is not included in this repository snapshot yet; the uploaded source ZIP contains it, but the GitHub integration used for this change only supports writing UTF-8 text files. **Keep the original ZIP as a backup** until the audio asset has been uploaded separately.
 
-## Audio asset note
+## Next engineering milestone
 
-Do not commit copyrighted music without permission. The demo track is an original generated asset kept separately from this initial repository setup.
+Replace the procedural waveform with a real-time spectrum:
+- Capture audio buffers with AVAudioEngine.
+- Apply an FFT using Accelerate/vDSP.
+- Aggregate FFT bins into perceptual frequency bands.
+- Drive the SwiftUI waveform from normalized band amplitudes.
 
-## Development
+## License and audio
 
-- Keep UI code, audio processing, and reusable design tokens separated.
-- Prefer small, focused Swift types and components.
-- Document whether a visualizer is simulated or driven by actual audio data.
-- Validate playback, seeking, and app lifecycle behavior in the simulator.
+Use only audio you own or are licensed to distribute. Do not add commercial tracks to the repository without permission.
 
 ---
 
