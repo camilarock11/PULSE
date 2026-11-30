@@ -48,6 +48,10 @@ The player looks for a bundled resource named `PULSE_Midnight_Dreams_Original.mp
 
 See [Music source integrations](docs/MUSIC_SOURCE_INTEGRATIONS.md) for the evaluated Apple MusicKit, Spotify, and YouTube options, their playback boundaries, and the proposed provider architecture.
 
+## Next Xcode session
+
+Use the [local verification checklist](docs/LOCAL_TEST_PLAN.md) to test playback, seeking, and the FFT visualizer after adding the MP3 resource to the app target.
+
 ## Audio visualization architecture
 
 `Pulse/Audio/AudioSpectrumAnalyzer.swift` reads a short PCM window from the local track around the current playback position, applies a Hann window, runs a real FFT with Accelerate/vDSP, and aggregates the result into 48 logarithmically spaced frequency bands. The player smooths those values before drawing the bars in SwiftUI Canvas.
